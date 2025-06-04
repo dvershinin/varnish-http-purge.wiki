@@ -1,4 +1,4 @@
-```
+```vcl
 # WordPress Varnish VCL
 
 # VCL compiler declaration

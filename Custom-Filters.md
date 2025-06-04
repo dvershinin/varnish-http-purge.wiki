@@ -4,7 +4,7 @@ Varnish HTTP Purge has the ability for users to add in filters.
 * `vhp_purge_urls` - Add additional URLs to what will be purged
 * `varnish_http_purge_headers` - Allows you to change the HTTP headers to send with a PURGE request. 
 * `varnish_http_purge_schema` - Allows you to change the schema (default is http)
-* `varnish_http_purge_url` - Allow you to filter the URL (i.e. change `dev.mydomain.com` to `mydomain.com`)
+* `varnish_http_purge_url` - Allow you to filter the URL (i.e., change `dev.mydomain.com` to `mydomain.com`)
 * `varnish_http_purge_events` - Add a specific event to trigger a page purge
 * `varnish_http_purge_events_full` - Add a specific event to trigger a full site purge
 
@@ -68,7 +68,7 @@ _Note: If you're on DreamPress, upgrade to version 5.0 of the plugin and it will
 
 ## Add event to force a purge
 
-In general most people don't need this. But there are rare cases where other plugins update posts and don't trigger the post update commands. 
+In general, most people don't need this. But there are rare cases where other plugins update posts and don't trigger the post-update commands. 
 
 	<?php
 	function my_varnish_purge_events( $actions ) {

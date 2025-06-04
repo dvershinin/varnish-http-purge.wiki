@@ -1,4 +1,4 @@
-```
+```vcl
 # static.vcl -- Static File Caching for Varnish
 #
 # Copyright (C) 2013-2020 DreamHost (New Dream Network, LLC)

@@ -1,4 +1,4 @@
-```
+```vcl
 # bigfiles_pipe.vcl -- Pipe for Large Files
 #
 # Copyright (C) 2013-2020 DreamHost (New Dream Network, LLC)

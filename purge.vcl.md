@@ -1,4 +1,4 @@
-```
+```vcl
 # purge.vcl -- Cache Purge Library for Varnish
 #
 # Copyright (C) 2013-2020 DreamHost (New Dream Network, LLC)

@@ -1,4 +1,4 @@
-```
+```vcl
 # xforward.vcl -- X-Forwarded-For HTTP Headers
 #
 # Copyright (C) 2013-2020 DreamHost (New Dream Network, LLC)

@@ -1,4 +1,4 @@
-```
+```vcl
 # cloudflare.vcl -- CloudFlare HTTP Headers
 #
 # Copyright (C) 2013 DreamHost (New Dream Network, LLC)
