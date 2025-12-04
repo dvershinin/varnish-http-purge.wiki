@@ -10,6 +10,52 @@ The Sample VCLs are provided with no support.
 
 * [Sample VCLs](https://github.com/dvershinin/varnish-http-purge/wiki/Sample-VCLs)
 
+### Cache Tags / Surrogate Keys (BETA)
+
+Starting with Proxy Cache Purge 5.4.0, the plugin includes an **optional Cache Tags / Surrogate Keys purge mode**. When enabled in WordPress, the plugin:
+
+* Adds cache‑tag headers to responses (for example, tagging content by post ID, post type, terms, etc.) via an `X-Cache-Tags` response header.
+* Issues `PURGE` requests with `X-Purge-Method: tags` and batched `X-Cache-Tags-Pattern` values (a pipe‑separated pattern such as `tag-a|tag-b|tag-c`) instead of purging many individual URLs.
+
+This relies on standard Varnish `ban()` logic that matches against the `X-Cache-Tags` header.
+
+To use this with Varnish you should:
+
+* Allow `PURGE` from trusted IPs only (for example, your WordPress backend or CI).
+* In `vcl_recv`, handle `PURGE` requests that carry `X-Purge-Method: tags` and `X-Cache-Tags-Pattern` by issuing a `ban()` on objects whose `X-Cache-Tags` header matches the pattern.
+* Optionally advertise support to WordPress via the Edge Architecture `Surrogate-Capability` header using a tag‑style token (for example, `tags/1` or `cache-tags/1`).
+
+A minimal example using the same approach as the test VCL is:
+
+```vcl
+sub vcl_recv {
+    if (req.method == "PURGE") {
+        if (!(client.ip ~ purge)) {
+            return (synth(405, "PURGE not allowed"));
+        }
+
+        # Tag-based purge: match any object whose X-Cache-Tags header
+        # matches the provided pattern. The plugin automatically batches
+        # tags into safe-length patterns like "tag-a|tag-b|tag-c".
+        if (req.http.X-Purge-Method == "tags" && req.http.X-Cache-Tags-Pattern) {
+            ban("obj.http.X-Cache-Tags ~ " + req.http.X-Cache-Tags-Pattern);
+            return (synth(200, "Banned by tags pattern"));
+        }
+
+        # Existing URL / regex purge handling...
+    }
+}
+
+sub vcl_backend_fetch {
+    # Advertise tag capability back to WordPress as per Edge Architecture:
+    #   Surrogate-Capability: vhp="Surrogate/1.0 tags/1"
+    set bereq.http.Surrogate-Capability = "vhp=Surrogate/1.0 tags/1";
+}
+```
+
+The plugin will only let you enable Cache Tags from the WordPress settings screen if your cache advertises support via standard `Surrogate-Capability` headers (for example:  
+`Surrogate-Capability: vhp="Surrogate/1.0 tags/1"`), or if you explicitly opt‑in via the `VHP_VARNISH_TAGS` define in `wp-config.php`. Other tag‑style tokens such as `cache-tags/1` are also recognised.
+
 ### Purging
 
 To purge a URL means to empty the cache for that page. It is also sometimes called 'banning'
