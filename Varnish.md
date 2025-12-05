@@ -56,6 +56,51 @@ sub vcl_backend_fetch {
 The plugin will only let you enable Cache Tags from the WordPress settings screen if your cache advertises support via standard `Surrogate-Capability` headers (for example:  
 `Surrogate-Capability: vhp="Surrogate/1.0 tags/1"`), or if you explicitly opt‑in via the `VHP_VARNISH_TAGS` define in `wp-config.php`. Other tag‑style tokens such as `cache-tags/1` are also recognised.
 
+### Background purging and cron
+
+On high‑traffic or large sites you may not want WordPress to send potentially hundreds of PURGE requests directly from an admin request that just published or updated content. Instead, Proxy Cache Purge can collect those purge operations into a small queue and let WordPress cron process them in the background.
+
+The queue is enabled when:
+
+* `DISABLE_WP_CRON` is defined as `true` (typical when you run a real system cron that calls `wp-cron.php`), and
+* the internal `vhp_purge_use_cron` filter resolves to `true` (by default this mirrors `DISABLE_WP_CRON`, but hosts can override it).
+
+In this mode:
+
+* Post updates and other purge‑triggering events still compute the same set of URLs and/or cache tags as in synchronous mode.
+* Instead of immediately sending PURGE requests, the plugin stores:
+  * a single `full` flag (for whole‑site purges),
+  * a deduplicated list of URLs, and
+  * a deduplicated list of cache tags (when Cache Tags are enabled),
+  in a per‑site option.
+* A dedicated cron hook (`vhp_process_purge_queue`) periodically drains that queue, sending the actual PURGE requests (either `X-Purge-Method: default/regex` or `X-Purge-Method: tags` with batched `X-Cache-Tags-Pattern` headers).
+
+This has a couple of important implications for Varnish/NGINX operators:
+
+* You still see the same PURGE patterns on the wire as in synchronous mode; they may simply arrive in bursts when cron runs instead of during the editor’s page load.
+* Whole‑site purges are collapsed: if many granular invalidations accumulate before cron runs, the plugin will flip the queue to a single full purge (`/.*` with `X-Purge-Method: regex`) instead of spamming many individual URLs.
+* The WordPress Site Health screen will warn you if the queue becomes very large or very old, which is often a sign that cron is not running.
+
+For operational control, the plugin exposes a few hooks:
+
+* `vhp_purge_use_cron` – force cron‑mode on or off, regardless of `DISABLE_WP_CRON` (useful for managed platforms).
+* `vhp_purge_queue_before_save` – adjust or inspect the queue before it is persisted (for example to coalesce URLs or inject your own invalidations).
+* `vhp_purge_queue_after_process` – receive a summary of each queue run (counts, duration, whether it was a full purge) for logging/monitoring.
+* `vhp_purge_bypass_cron_for_request` – opt specific purge calls back into synchronous behaviour even when cron‑mode is enabled (for example for a critical deployment script that must wait for cache to be clear).
+
+If you are using WP‑CLI to manage your stack, you can also interact with the queue directly:
+
+* `wp varnish queue status` – show whether cron‑mode is active, whether a full purge is queued, and how many URLs/tags are pending.
+* `wp varnish queue process` – run the queue processor immediately (for example in a deployment pipeline).
+* `wp varnish queue clear` – drop any queued work without sending PURGE requests.
+
+These commands are particularly useful in combination with a system cron that runs WordPress cron on a schedule, for example:
+
+```bash
+*/5 * * * * wp cron event run --due-now --path=/var/www/html >/dev/null 2>&1
+*/5 * * * * wp varnish queue process --path=/var/www/html >/dev/null 2>&1
+```
+
 ### Purging
 
 To purge a URL means to empty the cache for that page. It is also sometimes called 'banning'
