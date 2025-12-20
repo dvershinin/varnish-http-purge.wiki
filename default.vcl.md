@@ -399,29 +399,13 @@ sub vcl_backend_response {
 
 sub vcl_deliver {
 
-	# Send a special header for excluded domains only
-	if (
-		req.http.host ~ ".stage.site" ||
-		req.http.host ~ ".dream.website"
-	) {
-		set resp.http.X-Domain-Status = "EXCLUDED";
-	}
-
 	# Send special headers that indicate the cache status of each web page
 	if (obj.hits > 0) {
 		set resp.http.X-Cache = "HIT";
 		set resp.http.X-Cache-Hits = obj.hits;
 	} else {
 		set resp.http.X-Cache = "MISS";
-		# Force revalidate for browser if the cache is missed.
-		set resp.http.Cache-Control = "must-revalidate, max-age=0";
 	}
-
-	# Remove headers we do not use
-	unset resp.http.X-Cache-Hits;
-
-	# Add powered by
-	set resp.http.X-Powered-By = "DreamPress";
 
 	return (deliver);
 

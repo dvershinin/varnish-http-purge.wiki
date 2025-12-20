@@ -8,6 +8,7 @@ While for the most part, the plugin "just works", there are cases where a more c
 - [Purge Not Working](#purge-not-working)
 - [Cache-Control and Age Header Issues](#cache-control-and-age-header-issues)
 - [Apache + Varnish Setups](#apache--varnish-setups)
+- [Softpurge and Conditional Requests](#softpurge-and-conditional-requests-304-not-modified)
 - [Domain Mapping](#domain-mapping)
 - [Common Error Messages](#common-error-messages)
 - [Debugging Tips](#debugging-tips)
@@ -36,7 +37,7 @@ This message appears when the plugin's "Check Caching" feature cannot detect a c
 
 2. **Ask your hosting provider** what headers their cache returns. Some use custom headers like `X-Cache-Engine` or `X-Served-By`.
 
-3. **Don't worry about detection** — Purging will still work as long as your Cache IP is configured correctly. Use the "Test Purge" button to verify.
+3. **Don't worry about detection** — Purging will still work as long as your Cache IP is configured correctly. Use the **End-to-End Cache Test** to verify.
 
 4. **If using Cloudflare**, you'll see `CF-Cache-Status` instead. This is detected separately.
 
@@ -331,12 +332,12 @@ wp varnish status
 
 If you've tried the above and still have issues:
 
-1. **Check the "Check Caching" results** — Include the full output when asking for help
-2. **Use "Test Purge"** — Include the response codes and headers
-3. **Provide your setup details**:
+1. **Run the End-to-End Cache Test** — Include a screenshot of the results
+2. **Provide your setup details**:
    - Hosting provider
    - Cache type (Varnish version, Nginx, etc.)
    - Any CDN in use (Cloudflare, etc.)
    - Relevant server configuration
+3. **Include response headers** — Run `curl -I https://yoursite.com/` and include the output
 
 Open an issue on [GitHub](https://github.com/dvershinin/varnish-http-purge/issues) with this information.

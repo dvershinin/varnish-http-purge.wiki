@@ -1,4 +1,4 @@
-## Varnish
+# Varnish Configuration
 
 [Varnish Cache](https://varnish-cache.org/) is a web application accelerator also known as a caching HTTP reverse proxy. You install it in front of any server that speaks HTTP and configure it to cache the contents. Varnish Cache is really, really fast. It typically speeds up delivery with a factor of 300 - 1000x, depending on your architecture. 
 
@@ -126,9 +126,9 @@ Always make sure themes and plugins are updated! This can be tricky with non Wor
 
 If you need to open a ticket with your webhost, please include the XID value on the page. They can use that to debug.
 
-### Debuggging 
+### Debugging
 
-If you want to test if Varnish is working, go to Tools -> Varnish Status for a very simple test.
+If you want to test if Varnish is working, go to **Proxy Cache → Check Caching** and run the **End-to-End Cache Test** for a comprehensive verification.
 
 If you're command line savvy, you can monitor the interactions between the plugin and Varnish. This can help you understand what's not working quite right, but it can very confusing.
 

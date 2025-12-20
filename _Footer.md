@@ -1,1 +1,3 @@
-**[Custom Filters](https://github.com/dvershinin/varnish-http-purge/wiki/Custom-Filters) | [Varnish Help](https://github.com/dvershinin/varnish-http-purge/wiki/Varnish)**
+---
+
+📖 [Documentation](Home) · 🔧 [Troubleshooting](Troubleshooting) · 🐛 [Report Issue](https://github.com/dvershinin/varnish-http-purge/issues) · 💚 [GetPageSpeed](https://www.getpagespeed.com/)
