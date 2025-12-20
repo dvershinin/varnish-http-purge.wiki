@@ -1,3 +1,9 @@
+⚠️ **Important:** Cloudflare IP ranges change periodically. Always check the current IPs at:
+- IPv4: https://www.cloudflare.com/ips-v4
+- IPv6: https://www.cloudflare.com/ips-v6
+
+---
+
 ```vcl
 # cloudflare.vcl -- CloudFlare HTTP Headers
 #

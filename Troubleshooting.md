@@ -1,5 +1,3 @@
-# Troubleshooting
-
 While for the most part, the plugin "just works", there are cases where a more complicated setup can cause issues. This guide covers common problems and their solutions.
 
 ## Table of Contents

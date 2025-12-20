@@ -1,5 +1,3 @@
-# Sample VCL Configurations
-
 These VCL snippets are provided **as-is** with no support. Use and modify them at your own discretion.
 
 ---

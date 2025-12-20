@@ -1,5 +1,3 @@
-# Custom Filters
-
 Proxy Cache Purge provides several filters that allow you to customize its behavior.
 
 ## Available Filters
